@@ -7,6 +7,14 @@ on:
       - "Formula/*.rb"
       - ".github/workflows/install.yml"
   workflow_dispatch:
+    inputs:
+      macos:
+        description: macOS test environment
+        type: choice
+        default: macos-26-intel
+        options:
+          - macos-26-intel
+          - macos-26
 
 permissions:
   contents: read
@@ -16,7 +24,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, ubuntu-24.04]
+        os:
+          - ${{ inputs.macos == 'macos-26' && 'macos-26' || 'macos-26-intel' }}
+          - ubuntu-24.04
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     env:
