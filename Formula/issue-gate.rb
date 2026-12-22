@@ -1,20 +1,20 @@
 class IssueGate < Formula
   include Language::Python::Virtualenv
 
-  desc "Enforce a reproduction step on GitHub issue forms"
+  desc "Generate GitHub issue forms with required reproduction steps"
   homepage "https://github.com/danyblitz-bit/issue-gate"
-  url "https://files.pythonhosted.org/packages/92/30/bdc6c84d5c1ae2b1d9d0e54585da692e2a0e184ca47c186ca54742cccd75/issue_gate-1.0.0.tar.gz"
-  sha256 "f4074b1eeecf64717b8ff240b216e69ef28bef9682ae4491afbd1bea4361fb21"
+  url "https://github.com/danyblitz-bit/issue-gate/releases/download/v1.0.1/issue_gate-1.0.1.tar.gz"
+  sha256 "dc3fd7d015f2b63f474ed444075c9a30b16d43b270518dc1813271fe98b13467"
   license "MIT"
 
-  depends_on "python@3.12"
+  depends_on "python@3.13"
 
   def install
     virtualenv_install_with_resources
   end
 
   test do
-    system bin/"issuegate", "--help"
+    assert_equal "Issue Gate #{version}", shell_output("#{bin}/issuegate --version").strip
+    assert_match "self-check OK", shell_output("#{bin}/issuegate --self-check")
   end
 end
-

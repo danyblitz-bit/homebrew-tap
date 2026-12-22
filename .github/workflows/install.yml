@@ -1,0 +1,51 @@
+name: Install and test the command-line tools
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Formula/*.rb"
+      - ".github/workflows/install.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      HOMEBREW_NO_ANALYTICS: '1'
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install and test each formula from this checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          fi
+          brew --version
+          brew tap danyblitz-bit/tap "$GITHUB_WORKSPACE"
+          test "$(git -C "$(brew --repository danyblitz-bit/tap)" rev-parse HEAD)" = "$GITHUB_SHA"
+          failed=0
+          for path in Formula/*.rb; do
+            name="$(basename "$path" .rb)"
+            formula="danyblitz-bit/tap/$name"
+            echo "::group::$name"
+            if ! (brew install "$formula" && brew test "$formula"); then
+              echo "::error::Installation or test failed for $name"
+              failed=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$failed"
